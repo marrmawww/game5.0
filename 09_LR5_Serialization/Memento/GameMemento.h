@@ -50,6 +50,7 @@ struct GameProgressData {
 class GameMemento {
 public:
     int version;
+    mutable std::string checksum;
     std::vector<UnitData> unitsData;
     std::vector<BaseData> baseData;
     MapData mapData;

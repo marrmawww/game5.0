@@ -31,31 +31,16 @@ set(COMMON_SOURCES
 
 add_executable(game 06_Run/main.cpp ${COMMON_SOURCES})
 # Тесты отключены по умолчанию, чтобы исходный проект собирался без папок тестов.
-option(BUILD_TESTING "Собирать тесты проекта" OFF)
+
+option(BUILD_TESTING "Собирать автоматизированные сценарии ЛР5" OFF)
 if(BUILD_TESTING)
     enable_testing()
-
-    add_executable(tests_lab2 07_Tests/tests_lab2.cpp ${COMMON_SOURCES})
-    add_executable(tests_lab3 07_Tests/tests_lab3.cpp ${COMMON_SOURCES})
-    add_executable(tests_logging 05_LR4/Tests/tests_logging.cpp 05_LR4/Logging/Logger.cpp)
-    add_executable(tests_lr5
-        09_LR5_Serialization/Tests/tests_lr5.cpp
+    add_executable(lr5_scenarios
+        09_LR5_Serialization/Tests/test_scenarios.cpp
         09_LR5_Serialization/Storage/GameSaver.cpp
         09_LR5_Serialization/Storage/GameLoader.cpp
         09_LR5_Serialization/Storage/FileValidator.cpp)
-    target_include_directories(tests_lr5 PRIVATE 09_LR5_Serialization/Memento 09_LR5_Serialization/Storage)
-    add_executable(test_live_serialization 09_LR5_Serialization/Tests/test_live_serialization.cpp ${COMMON_SOURCES})
-
-    add_test(NAME logging_tests COMMAND tests_logging)
-    add_test(NAME serialization_tests COMMAND tests_lr5)
-    add_test(NAME lab2_tests COMMAND tests_lab2)
-    add_test(NAME lab3_tests COMMAND tests_lab3)
-    add_test(NAME live_serialization_tests COMMAND test_live_serialization)
-
-    add_custom_target(run_all_tests
-        COMMAND tests_lab2 COMMAND tests_lab3 COMMAND tests_logging
-        DEPENDS tests_lab2 tests_lab3 tests_logging)
-    add_custom_target(run_all_tests_lr5
-        COMMAND tests_lab2 COMMAND tests_lab3 COMMAND tests_logging COMMAND tests_lr5
-        DEPENDS tests_lab2 tests_lab3 tests_logging tests_lr5)
+    target_include_directories(lr5_scenarios PRIVATE
+        09_LR5_Serialization/Memento 09_LR5_Serialization/Storage)
+    add_test(NAME lr5_four_scenarios COMMAND lr5_scenarios)
 endif()

@@ -21,6 +21,8 @@ public:
     std::string stats(const std::string& section = "all") const;
     void showMap() const;
     bool processInput(const std::string& input);
+    bool saveGame(const std::string& filename);
+    bool loadGame(const std::string& filename);
     void showHelp() const;
     void showHistory() const;
 private:

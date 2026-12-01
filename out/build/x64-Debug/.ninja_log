@@ -1,0 +1,26 @@
+# ninja log v7
+1709	5160	8178283003604845	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Buildings/Building.cpp.obj	1e5b742528446ecc
+1342	5165	8178282999936406	CMakeFiles/game.dir/03_Terrain/TerrainProxy.cpp.obj	d2e4ee400661fc50
+946	5202	8178282995983211	CMakeFiles/game.dir/02_Units/UnitFactory.cpp.obj	921f1670e500ba45
+2446	5390	8178283010967505	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Systems/BuildingManager.cpp.obj	6f975c7815103f24
+2083	5413	8178283007339715	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Systems/ResourceSystem.cpp.obj	19deaf60c7aeb798
+761	5428	8178282994128145	CMakeFiles/game.dir/02_Units/Unit.cpp.obj	396c1243c8a5db85
+2267	5431	8178283009185473	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Systems/CombatSystem.cpp.obj	72a1557f670570a5
+4233	5436	8178283028840423	CMakeFiles/game.dir/09_LR5_Serialization/Storage/FileValidator.cpp.obj	5863c92902f61848
+3424	5492	8178283020752346	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Handlers/Handler.cpp.obj	71d3848ca110f03
+1513	5510	8178283001641669	CMakeFiles/game.dir/04_NeutralObjects/Strategies.cpp.obj	9dd2da2154be59e6
+1897	5559	8178283005479549	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Systems/UnitManager.cpp.obj	c63216c1cb3286e0
+196	5579	8178282988474451	CMakeFiles/game.dir/01_Core/Base.cpp.obj	e45620c0bf3af5d3
+2835	5591	8178283014870370	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Commands/Command.cpp.obj	a9540ffef2279c3
+1142	5608	8178282997934644	CMakeFiles/game.dir/03_Terrain/TerrainMap.cpp.obj	2596f948cf8ab10
+2637	5623	8178283012881555	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Systems/GameMediator.cpp.obj	dc8dd1026bdef8a3
+571	5626	8178282992218776	CMakeFiles/game.dir/05_LR4/Logging/Logger.cpp.obj	f1e2152559f68520
+3242	5670	8178283018934417	CMakeFiles/game.dir/05_LR4/Legacy_LR3/Facade/GameFacade.cpp.obj	f2550b57ab6bc6d
+380	5673	8178282990320140	CMakeFiles/game.dir/01_Core/GameController.cpp.obj	a89773b689bdcb9b
+4020	5794	8178283026716680	CMakeFiles/game.dir/09_LR5_Serialization/Storage/GameLoader.cpp.obj	78451e312634f91b
+3635	5935	8178283022872572	CMakeFiles/game.dir/09_LR5_Serialization/Storage/GameSnapshotAdapter.cpp.obj	594a2686fd4e0a32
+6	5990	8178282986573714	CMakeFiles/game.dir/06_Run/main.cpp.obj	c09c583275f9d279
+3828	6063	8178283024799574	CMakeFiles/game.dir/09_LR5_Serialization/Storage/GameSaver.cpp.obj	115f3579d9f3e0d3
+6066	8395	8178283047173187	game.exe	1de36e8f935feef
+8	944	8178283781271019	CMakeFiles/game.dir/06_Run/main.cpp.obj	c09c583275f9d279
+946	2202	8178283790660354	game.exe	1de36e8f935feef

@@ -44,7 +44,7 @@ GameMemento GameSnapshotAdapter::createMemento(const GameController& game) {
     }
     for(int y=0;y<map.getHeight();++y) for(int x=0;x<map.getWidth();++x) {
         NeutralObject* o=map.getNeutralObjectAt(x,y); if(!o) continue;
-        NeutralObjectData n; n.x=x; n.y=y; n.type=o->getName(); n.usesLeft=o->usesLeft_;
+        NeutralObjectData n; n.x=x; n.y=y; n.type=o->getName(); n.usesLeft=o->usesLeft_; n.charges=(o->usesLeft_ < 0 ? 0 : o->usesLeft_); n.used=(o->usesLeft_ == 0);
         n.visitors=o->visitors_; n.oncePerUnit=o->oncePerUnit_;
         if(auto t=dynamic_cast<Trap*>(o)) { n.type="Trap"; if(auto d=dynamic_cast<DamageStrategy*>(t->strategy_.get())) n.damage=d->damage_; }
         else if(auto c=dynamic_cast<TreasureChest*>(o)) { n.type="TreasureChest"; if(auto r=dynamic_cast<ResourceStrategy*>(c->strategy_.get())) { n.lootGold=r->loot_.gold; n.lootWood=r->loot_.wood; n.lootMetal=r->loot_.metal; n.lootEnergy=r->loot_.energy; } }
@@ -56,7 +56,7 @@ GameMemento GameSnapshotAdapter::createMemento(const GameController& game) {
     return m;
 }
 void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
-
+    // Полная проверка снимка до изменения работающей игры.
     if (m.mapData.width <= 0 || m.mapData.height <= 0 ||
         m.mapData.width > 1000 || m.mapData.height > 1000 ||
         m.mapData.terrainRows.size() != static_cast<size_t>(m.mapData.height))
@@ -68,7 +68,7 @@ void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
             if (c != '.' && c != '*' && c != '~' && c != '^')
                 throw std::runtime_error("Неизвестный тип ландшафта");
     }
- 
+    // GameMediator и менеджеры ЛР4 используют первые две базы как игрока и противника.
     if (m.baseData.size() < 2)
         throw std::runtime_error("Сохранение должно содержать минимум две базы");
     std::set<char> symbols;
@@ -94,7 +94,8 @@ void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
         if (u.x < 0 || u.y < 0 || u.x >= m.mapData.width || u.y >= m.mapData.height)
             throw std::runtime_error("Координаты юнита вне карты");
         checkedKind(u.type);
-        if (u.health < 0 || u.maxHealth <= 0 || u.health > u.maxHealth ||
+        if ((u.state != "alive" && u.state != "dead") || (u.state == "alive") != (u.health > 0) ||
+            u.actionPoints != static_cast<int>(u.movePoints) || u.health < 0 || u.maxHealth <= 0 || u.health > u.maxHealth ||
             u.attack < 0 || u.armor < 0 || u.movePoints < 0 || u.speed < 0 ||
             u.range < 1 || u.attackBuffTurns < 0 || u.speedBuffTurns < 0 ||
             u.rangeBuffTurns < 0 || u.stuckTurns < 0)
@@ -110,7 +111,7 @@ void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
     for (const auto& n : m.neutralObjectsData) {
         if (n.x < 0 || n.y < 0 || n.x >= m.mapData.width || n.y >= m.mapData.height ||
             !objectCells.insert(std::make_pair(n.x,n.y)).second ||
-            n.usesLeft < -1 || n.damage < 0 || n.lootGold < 0 || n.lootWood < 0 ||
+            n.usesLeft < -1 || n.charges != (n.usesLeft < 0 ? 0 : n.usesLeft) || n.used != (n.usesLeft == 0) || n.damage < 0 || n.lootGold < 0 || n.lootWood < 0 ||
             n.lootMetal < 0 || n.lootEnergy < 0)
             throw std::runtime_error("Некорректные данные нейтрального объекта");
         if (n.type != "Trap" && n.type != "TreasureChest" &&
@@ -123,7 +124,8 @@ void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
     if (m.gameProgressData.turnNumber < 0 || m.gameProgressData.researchProgress < 0)
         throw std::runtime_error("Некорректный игровой прогресс");
 
-  
+    // Подготовительный этап: все потенциально бросающие исключения операции выполняются
+    // на временных объектах. До точки commit живая игра не изменяется.
     TerrainMap stagedMap(m.mapData.width, m.mapData.height);
     stagedMap.loadFromText(m.mapData.terrainRows);
     for (const auto& n : m.neutralObjectsData) {
@@ -200,13 +202,15 @@ void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
         if (unit->isAlive()) ++stagedAlive[ownerIndex];
     }
 
-
+    // Подготовить также динамические поля прогресса до commit.
     std::string stagedResearch = m.gameProgressData.currentResearch;
     std::vector<std::string> stagedProduction = m.gameProgressData.productionQueue;
     std::vector<std::string> stagedMissions = m.gameProgressData.activeMissions;
     std::vector<std::unique_ptr<Base> > nextBases;
     nextBases.reserve(newCount);
 
+    // COMMIT: после этой точки выполняются только swap/перемещения и простые присваивания.
+    // Первые две базы сохраняют адреса, поэтому ссылки менеджеров ЛР4 остаются валидными.
     for (auto& bp : game.bases_) {
         Base& b = *bp;
         for (auto& u : b.units_) {
@@ -258,3 +262,4 @@ void GameSnapshotAdapter::restore(GameController& game,const GameMemento& m) {
 void GameSnapshotAdapter::save(const GameController& game,const std::string& file){ GameSaver().save(createMemento(game),file); }
 void GameSnapshotAdapter::load(GameController& game,const std::string& file){ GameMemento temp=GameLoader().load(file); restore(game,temp); }
 
+// integration extension

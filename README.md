@@ -1,9 +1,12 @@
 
-01_Core — игровое поле, базы и контроллер.
-02_Units — юниты, характеристики и фабрики.
-03_Terrain — типы местности, карта и Proxy.
-04_NeutralObjects — нейтральные объекты и стратегии взаимодействия.
-05_LR4 — логирование и игровая логика предыдущих лабораторных.
-06_Run — точка входа приложения.
-09_LR5_Serialization — Memento, команды сохранения/загрузки, сериализатор, загрузчик и проверка файла.
-CMakeLists.txt — конфигурация сборки.
+01_Core — Base, GameController, Logger.
+02_Units — Unit, характеристики, девять типов юнитов и фабрики.
+03_Terrain — типы ландшафта, карта и Proxy.
+04_NeutralObjects — сундук, ловушка, алтарь, источник энергии и Strategy.
+05_LR4/Legacy_LR3/Buildings — лечебница как новое здание.
+05_LR4/Legacy_LR3/Systems — UnitManager, ResourceSystem, CombatSystem, BuildingManager, GameMediator.
+05_LR4/Legacy_LR3/Commands — отдельные классы команд.
+05_LR4/Legacy_LR3/Facade — GameFacade.
+05_LR4/Legacy_LR3/Handlers — цепочка обработки пользовательского ввода.
+06_Run — main.cpp, интерактивный запуск и три демонстрационных сценария.
+

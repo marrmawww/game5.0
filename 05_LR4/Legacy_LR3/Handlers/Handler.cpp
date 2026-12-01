@@ -133,3 +133,28 @@ bool LoggingHandler::handle(const std::string& input, GameFacade& facade) {
     std::cout << "Использование: log console | log file [path] | log off | log format text|json|csv\n";
     return false;
 }
+
+
+bool SaveHandler::handle(const std::string& input, GameFacade& facade) {
+    std::istringstream in(input);
+    std::string command, filename, extra;
+    in >> command;
+    if (command != "save") return Handler::handle(input, facade);
+    if (!(in >> filename) || (in >> extra)) {
+        std::cout << "Использование: save <filename>\\n";
+        return false;
+    }
+    return facade.saveGame(filename);
+}
+
+bool LoadHandler::handle(const std::string& input, GameFacade& facade) {
+    std::istringstream in(input);
+    std::string command, filename, extra;
+    in >> command;
+    if (command != "load") return Handler::handle(input, facade);
+    if (!(in >> filename) || (in >> extra)) {
+        std::cout << "Использование: load <filename>\\n";
+        return false;
+    }
+    return facade.loadGame(filename);
+}

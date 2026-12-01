@@ -21,10 +21,12 @@ GameFacade::GameFacade(GameMediator& mediator) : mediator_(mediator) {
     std::shared_ptr<Handler> turn(new TurnHandler());
     std::shared_ptr<Handler> help(new HelpHandler());
     std::shared_ptr<Handler> logging(new LoggingHandler());
+    std::shared_ptr<Handler> save(new SaveHandler());
+    std::shared_ptr<Handler> load(new LoadHandler());
     create->setNext(move); move->setNext(attack); attack->setNext(collect);
     collect->setNext(heal); heal->setNext(use); use->setNext(build);
     build->setNext(upgrade); upgrade->setNext(statsHandler); statsHandler->setNext(map);
-    map->setNext(turn); turn->setNext(help); help->setNext(logging); chain_ = create;
+    map->setNext(turn); turn->setNext(help); help->setNext(logging); logging->setNext(save); save->setNext(load); chain_ = create;
 }
 
 bool GameFacade::run(Command& command) {
@@ -48,27 +50,35 @@ bool GameFacade::upgradeHospital() { UpgradeHospitalCommand c(mediator_); return
 bool GameFacade::endTurn() { EndTurnCommand c(mediator_); return run(c); }
 std::string GameFacade::stats(const std::string& section) const { return mediator_.stats(section); }
 void GameFacade::showMap() const { mediator_.showMap(); }
-bool GameFacade::processInput(const std::string& input) {
-    std::istringstream in(input); std::string command, filename, extra; in >> command;
-    if (command == "save" || command == "load") {
-        if (!(in >> filename) || (in >> extra)) { std::cout << "Использование: " << command << " <filename>\n"; return false; }
-        try {
-            if (command == "save") {
-                const GameMemento snapshot = GameSnapshotAdapter::createMemento(mediator_.gameController());
-                SaveCommand saveCommand(snapshot, filename);
-                saveCommand.execute();
-                logMessage("SAVE", "Состояние игры сохранено: " + filename);
-                std::cout << "Игра сохранена: " << filename << "\n";
-            } else {
-                LoadCommand loadCommand(filename);
-                const GameMemento snapshot = loadCommand.execute();
-                GameSnapshotAdapter::restore(mediator_.gameController(), snapshot);
-                logMessage("LOAD", "Состояние игры загружено: " + filename);
-                std::cout << "Игра загружена: " << filename << "\n";
-            }
-            return true;
-        } catch (const std::exception& e) { logMessage(command == "save" ? "SAVE" : "LOAD", std::string("Ошибка: ") + e.what()); std::cout << "Ошибка " << command << ": " << e.what() << "\n"; return false; }
+bool GameFacade::saveGame(const std::string& filename) {
+    try {
+        const GameMemento snapshot = GameSnapshotAdapter::createMemento(mediator_.gameController());
+        SaveCommand command(snapshot, filename);
+        command.execute();
+        logMessage("SAVE", "Состояние игры сохранено: " + filename);
+        std::cout << "Игра сохранена: " << filename << "\n";
+        return true;
+    } catch (const std::exception& e) {
+        logMessage("SAVE", std::string("Ошибка: ") + e.what());
+        std::cout << "Ошибка save: " << e.what() << "\n";
+        return false;
     }
+}
+bool GameFacade::loadGame(const std::string& filename) {
+    try {
+        LoadCommand command(filename);
+        const GameMemento snapshot = command.execute();
+        GameSnapshotAdapter::restore(mediator_.gameController(), snapshot);
+        logMessage("LOAD", "Состояние игры загружено: " + filename);
+        std::cout << "Игра загружена: " << filename << "\n";
+        return true;
+    } catch (const std::exception& e) {
+        logMessage("LOAD", std::string("Ошибка: ") + e.what());
+        std::cout << "Ошибка load: " << e.what() << "\n";
+        return false;
+    }
+}
+bool GameFacade::processInput(const std::string& input) {
     return chain_->handle(input, *this);
 }
 void GameFacade::showHelp() const {
